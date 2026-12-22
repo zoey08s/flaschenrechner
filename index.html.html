@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Flaschenrechner</title>
+<style>
+  :root {
+    --page: #f7f7f0;
+    --panel: #e2eeea;
+    --ink: #293746;
+    --track: #aeb8b5;
+    --accent: #587d7b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    padding: clamp(0px, 1vw, 14px);
+    background: var(--page);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  .calculator {
+    width: 100%;
+    min-height: 100%;
+    padding: clamp(24px, 3.6vw, 54px);
+    border-radius: clamp(18px, 2vw, 30px);
+    background: var(--panel);
+  }
+  label {
+    display: block;
+    margin: 0 0 18px;
+    font-size: clamp(19px, 2vw, 37px);
+    line-height: 1.25;
+    font-weight: 400;
+  }
+  input[type="range"] {
+    display: block;
+    width: 100%;
+    height: 18px;
+    margin: 0 0 22px;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 7px;
+    border: 1px solid var(--track);
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 30%), #f4f5f3 var(--fill, 30%), #f4f5f3 100%);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 7px;
+    border: 1px solid var(--track);
+    border-radius: 999px;
+    background: #f4f5f3;
+  }
+  input[type="range"]::-moz-range-progress {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 29px;
+    height: 29px;
+    margin-top: -12px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 29px;
+    height: 29px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  input[type="range"]:focus-visible {
+    outline: 3px solid #293746;
+    outline-offset: 7px;
+    border-radius: 8px;
+  }
+  output {
+    display: block;
+    margin: 0 0 16px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(34px, 4.2vw, 76px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+  .explanation {
+    margin: 0;
+    font-size: clamp(16px, 1.65vw, 30px);
+    line-height: 1.4;
+    font-weight: 400;
+  }
+  @media (max-width: 560px) {
+    .calculator { padding: 24px 20px 28px; }
+    label { margin-bottom: 16px; }
+    input[type="range"] { margin-bottom: 19px; }
+    output { line-height: 1.08; }
+  }
+</style>
+</head>
+<body>
+<main class="calculator" aria-label="Flaschenrechner">
+  <label for="bottles">Wie viele 0,5-Liter-Flaschen ersetzt du pro Schulwoche?</label>
+  <input id="bottles" type="range" min="0" max="10" step="1" value="3"
+         aria-describedby="calculation-note" aria-valuetext="3 pro Woche">
+  <output id="result" for="bottles" aria-live="polite">3 pro Woche → 120 Flaschen pro Schuljahr</output>
+  <p class="explanation" id="calculation-note">Modellrechnung mit 40 Schulwochen. Jede Auffüllung ersetzt einen Einkauf. Die Wassermenge bleibt gleich.</p>
+</main>
+<script>
+(() => {
+  const slider = document.getElementById('bottles');
+  const result = document.getElementById('result');
+  const update = () => {
+    const weekly = Number(slider.value);
+    const yearly = weekly * 40;
+    const weeklyText = weekly === 1 ? '1 pro Woche' : `${weekly} pro Woche`;
+    const yearlyText = yearly === 1 ? '1 Flasche pro Schuljahr' : `${yearly} Flaschen pro Schuljahr`;
+    result.textContent = `${weeklyText} → ${yearlyText}`;
+    slider.setAttribute('aria-valuetext', weeklyText);
+    const min = Number(slider.min), max = Number(slider.max);
+    const percent = max === min ? 0 : ((weekly - min) / (max - min)) * 100;
+    slider.style.setProperty('--fill', `${percent}%`);
+  };
+  slider.addEventListener('input', update);
+  update();
+})();
+</script>
+</body>
+</html>
